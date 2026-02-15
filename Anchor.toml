@@ -1,0 +1,27 @@
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[registry]
+url = "https://api.apr.dev"
+name = "graveyard"
+publisher = ""
+
+[programs.devnet]
+graveyard_core = "D43ocqkQeNhaPMUG4x6a6F9dMXvEZ449NDYWqPG1ea9x"
+
+[programs.localnet]
+graveyard_core = "D43ocqkQeNhaPMUG4x6a6F9dMXvEZ449NDYWqPG1ea9x"
+
+[toolchain]
+anchor_version = "0.32.1"
+
+[scripts]
+test = "yarn run mocha -t 60000 tests/"
+build = "cargo build-bpf"
+start = "node scripts/deploy.js"
+
+[anchor]
+workspace_dir = "."
+test_validator = "./test-validator.sh"
+skip-lint = false
