@@ -1,0 +1,25 @@
+name = "graveyard-core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+serde = ["dep:serde", "dep:borsh-serde-codec"]
+
+[dependencies]
+anchor-lang = { version = "0.30.0", features = ["init-if-needed"] }
+anchor-spl = "0.30.0"
+spl-token = { version = "3.5.0", features = ["extension-default"] }
+mpl-token-metadata = "2.0"
+solana-program = "1.18"
+serde = { version = "1.0", optional = true }
+borsh-serde-codec = { version = "0.1.0", optional = true }
+thiserror = "1.0"
+sha256 = "1.7"
+
+[dev-dependencies]
+anchor-synth = "0.30.0"

@@ -1,0 +1,21 @@
+[provider]
+cluster = "devnet"
+wallet = ~/.config/solana/id.json
+
+[registry]
+name = "graveyard"
+publisher = ""
+
+[programs]
+devnet = "GraVYZMC4yqT5rVZCJ3nJ6Z5xM6Y2pLQ8R9vN3wS4T5U"
+localnet = "GraVYZMC4yqT5rVZCJ3nJ6Z5xM6Y2pLQ8R9vN3wS4T5U"
+
+[scripts]
+test = "yarn run mocha -t 60000 tests/"
+build = "cargo build-bpf"
+start = "node scripts/deploy.js"
+
+[anchor]
+workspace_dir = "."
+test_validator = "./test-validator.sh"
+skip-lint = false

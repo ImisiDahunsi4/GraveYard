@@ -1,0 +1,18 @@
+[workspace]
+members = [
+    "programs/graveyard-core",
+]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+overflow-checks = true
+
+[profile.dev]
+incremental = true
+
+[patch.crates-io]
+solana-program = { git = "https://github.com/solana-labs/solana", tag = "v1.18.1" }

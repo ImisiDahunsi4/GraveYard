@@ -1,0 +1,46 @@
+{
+  "name": "graveyard",
+  "version": "1.0.0",
+  "description": "NFT Supply-Coupling Protocol - Resurrect NFT floors through collective action",
+  "private": true,
+  "workspaces": [
+    "web",
+    "backend",
+    "programs/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:web\"",
+    "dev:web": "cd web && npm run dev",
+    "dev:backend": "cd backend && npm run dev",
+    "build": "npm run build:web && npm run build:backend",
+    "build:web": "cd web && npm run build",
+    "build:backend": "cd backend && npm run build",
+    "test": "anchor test",
+    "lint": "npm run lint:web && npm run lint:backend",
+    "lint:web": "cd web && npm run lint",
+    "lint:backend": "cd backend && npm run lint",
+    "format": "prettier --write .",
+    "deploy:devnet": "anchor deploy --provider.cluster devnet",
+    "deploy:mainnet": "anchor deploy --provider.cluster mainnet"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "concurrently": "^8.2.0",
+    "prettier": "^3.2.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "keywords": [
+    "nft",
+    "solana",
+    "defi",
+    "graveyard",
+    "supply-coupling",
+    "floor-protection"
+  ],
+  "author": "Graveyard Team",
+  "license": "MIT"
+}
