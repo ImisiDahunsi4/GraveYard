@@ -1,163 +1,99 @@
-# GRAVEYARD
+# Graveyard 🪦
 
 **The NFT Supply-Coupling Protocol**
 
+## Table of Contents
+- [Overview](#overview)
+- [How It Works](#how-it-works)
+- [Project Architecture & Key Links](#project-architecture--key-links)
+  - [Smart Contracts (Anchor)](#smart-contracts)
+  - [Frontend (Next.js)](#frontend)
+  - [Backend & Indexer](#backend--indexer)
+  - [Build Targets](#build-targets)
+- [Features](#features)
+- [Run Locally](#run-locally)
+
+## Overview
+
 > "Death is just a lack of imagination."
 
-Graveyard is a voluntary opt-in system for NFT collections that allows holders to "bury" their NFTs, removing them from tradable supply. When enough holders bury, a supply-crunch event triggers—permanently burning portion of buried assets and rewarding remaining holders with resurrection rights.
+Graveyard is a voluntary, game-theoretic supply management protocol built to stop the "race to the bottom" in NFT secondary markets. Today, when demand for an NFT collection drops, holders panic-sell because there’s zero economic coupling between individual assets. Graveyard solves this by introducing a new primitive: the "Burial."
 
-## Problem
+Creators can opt their collections into the Graveyard protocol via our Anchor smart contracts. Once opted-in, individual holders can voluntarily transfer their NFTs to non-custodial PDA Vaults, effectively removing them from the circulating supply. Doing so earns the holder our native yield token (GRAVE). 
 
-NFT collections have zero economic coupling between holders. Each NFT is independent, creating a structurally guaranteed "race to the bottom" when prices drop.
+The core mechanic is the **"Supply Crunch."** If enough holders bury their NFTs—say, 20% of the collection—the contract triggers a coordinated supply shock. We execute a verifiable on-chain randomizer that permanently burns a subset of the buried NFTs, destroying that supply forever. The "surviving" buried NFTs are granted "Resurrection Rights," which mathematically couples their economic incentives by giving them priority access to future drops or protocol revenue shares.
 
-## Solution
+## How It Works
+1. **Creator Opt-in:** The NFT Creator explicitly activates Graveyard for their custom collection.
+2. **Holder Burial:** Holders looking for floor price stability take their NFTs out of active circulation and transfer them into the protocol.
+3. **Threshold Activated:** A real-time indexer tracks the percentage of the original collection supply currently buried.
+4. **The Crunch:** Upon reaching the crunch threshold, a calculated percentage of locked NFTs are permanently burned.
 
-Graveyard creates economic coupling through collective action:
+## Project Architecture & Key Links
 
-1. **Bury** - Holders voluntarily remove NFTs from circulation
-2. **Couple** - As more NFTs are buried, supply shrinks
-3. **Crunch** - When threshold reached, supply crunch fires
-4. **Resurrect** - Remaining buried holders get priority mint rights
+All of our code is open-source and built from the ground up for this hackathon. Below you can jump directly into our repository to view the specific modules.
 
-## Quick Start
+**Root Repository:** [Graveyard](https://github.com/ImisiDahunsi4/GraveYard/tree/main)
 
-### Prerequisites
+### Smart Contracts 
+Our core logic is built strictly entirely on-chain using the Anchor Framework for Solana:
+- **Core Program Folder:** [programs/graveyard-core](https://github.com/ImisiDahunsi4/GraveYard/tree/main/programs/graveyard-core)
+- **Program Source Code:** [programs/graveyard-core/src](https://github.com/ImisiDahunsi4/GraveYard/tree/main/programs/graveyard-core/src)
 
-- Node.js 20+
-- Rust 1.75+
-- Solana CLI
-- Anchor CLI
+### Frontend
+Our high-performance Next.js dApp serves as both the creator dashboard and the holder portfolio manager.
+- **Web App Root:** [web](https://github.com/ImisiDahunsi4/GraveYard/tree/main/web)
+- **Webpack Client Cache (Dev):** [web/.next/cache/webpack/client-development](https://github.com/ImisiDahunsi4/GraveYard/tree/main/web/.next/cache/webpack/client-development)
 
-### Installation
+### Backend & Indexer
+We aggregate and parse on-chain data events using Helius Webhooks piped into a Supabase PostgreSQL instance:
+- **Backend Infrastructure:** [backend](https://github.com/ImisiDahunsi4/GraveYard/tree/main/backend)
+- **Backend Source Code:** [backend/src](https://github.com/ImisiDahunsi4/GraveYard/tree/main/backend/src)
 
-```bash
-# Clone repository
-git clone https://github.com/graveyard-protocol/graveyard.git
-cd graveyard
-
-# Install dependencies
-npm install
-
-# Build programs
-anchor build
-```
-
-### Local Development
-
-```bash
-# Start local validator
-solana-test-validator
-
-# Deploy programs
-anchor deploy --provider.cluster localnet
-
-# Start frontend
-cd web && npm run dev
-```
-
-### Environment Variables
-
-Create `.env.local` in `web/` directory:
-
-```bash
-NEXT_PUBLIC_RPC_URL=https://api.mainnet-beta.solana.com
-NEXT_PUBLIC_PROGRAM_ID=YourProgramId
-NEXT_PUBLIC_HELIUS_API_KEY=your-helius-key
-```
-
-Create `.env` in `backend/` directory:
-
-```bash
-DATABASE_URL=postgresql://user:pass@localhost:5432/graveyard
-REDIS_URL=redis://localhost:6379
-SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
-HELIUS_API_KEY=your-helius-key
-```
-
-## Documentation
-
-| Document | Description |
-|----------|-------------|
-| [PRD](./PRD.md) | Product Requirements Document |
-| [Tech Stack](./TECH_STACK.md) | Technology stack specification |
-| [Sitemap](./SITEMAP.md) | UI pages and components |
-| [Workflows](./WORKFLOWS.md) | User and technical flows |
-| [API Spec](./API_SPEC.md) | REST API documentation |
-| [Smart Contracts](./SMART_CONTRACT_ARCHITECTURE.md) | On-chain program architecture |
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                        GRAVEYARD                            │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│  ┌─────────────┐     ┌─────────────┐     ┌─────────────┐  │
-│  │   Web App   │────▶│   Backend   │────▶│   Solana    │  │
-│  │  (Next.js)  │     │  (Node.js)  │     │  Programs   │  │
-│  └─────────────┘     └─────────────┘     └─────────────┘  │
-│         │                   │                   │           │
-│         │                   ▼                   │           │
-│         │           ┌─────────────┐            │           │
-│         │           │ PostgreSQL  │            │           │
-│         │           │  +  Redis   │            │           │
-│         │           └─────────────┘            │           │
-│         │                                       │           │
-│         └───────────────────────────────────────┘           │
-│                     Frontend + Indexing                     │
-└─────────────────────────────────────────────────────────────┘
-```
-
-## Smart Contracts
-
-| Contract | Description |
-|----------|-------------|
-| `graveyard-core` | Main protocol logic |
-| `graveyard-vault` | NFT custody |
-| `grave-token` | GRAVE SPL token |
-| `resurrection-token` | RES SPL token |
+### Build Targets
+For judges looking to verify compilation artifacts for our Solana programs:
+- **Target Root:** [target](https://github.com/ImisiDahunsi4/GraveYard/tree/main/target)
+- **Release Build:** [target/release](https://github.com/ImisiDahunsi4/GraveYard/tree/main/target/release)
+- **SBPF Solana Deps:** [target/sbpf-solana-solana/release/deps](https://github.com/ImisiDahunsi4/GraveYard/tree/main/target/sbpf-solana-solana/release/deps)
 
 ## Features
+- **Non-Custodial Escrow Vaults**: Lock NFTs within derived PDAs rather than externally operated wallets.
+- **Algorithmic Deflation**: Provably fair, mathematically sound permanent supply destruction mechanics.
+- **Yield Emissions**: Holders earn SPL tokens linearly based on how long their initial assets have been locked away.
+- **Instant Synchronization**: Custom API endpoints responding securely to parsed transaction logs from the network in milliseconds.
 
-- **Collection Opt-In**: Creators can opt their collection into Graveyard
-- **NFT Burial**: Holders can bury NFTs, removing them from circulation
-- **Supply Crunch**: Automatic trigger when threshold reached
-- **Resurrection Rights**: Priority mint access for buried holders
-- **Dashboard**: Real-time analytics and portfolio tracking
-- **Wallet Integration**: Phantom, Solflare, Backpack support
+## Run Locally
 
-## Hackathon Submission Requirements Met
+### Requirements
+Ensure you have the following installed:
+- Rust (latest stable)
+- Solana CLI (`v1.18+`)
+- Anchor Framwork (`v0.30.1+`)
+- Node.js (`v20+`)
+- pnpm
 
-- ✅ Built on Solana
-- ✅ Working demo/prototype possible
-- ✅ Video walkthrough (max 3 min)
-- ✅ GitHub repo with source code
-- ✅ Team size: 1-5 members
+### Running the Smart Contracts (Devnet)
+```bash
+# 1. Install dependencies
+yarn install
 
-## Tracks
+# 2. Build the Solana Programs
+anchor build
 
-This project qualifies for multiple hackathon tracks:
+# 3. Synchronize keys and deploy to Devnet
+anchor deploy --provider.cluster devnet
+```
 
-- **NFTs**: $2,500 from DRiP - NFT infrastructure
-- **Gaming**: $5,000 from MagicBlock - (if gaming NFTs)
-- **Art**: $5,000 from Exchange Art - (if art NFTs)
+### Running the Frontend
+The web app expects you to have your environment variables defined mapping to a live Supabase instance and a Devnet RPC.
 
-## Contributing
+```bash
+# 1. Navigate to the web package
+cd web
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+# 2. Install dependencies
+pnpm install
 
-## License
-
-MIT License - see [LICENSE](LICENSE) for details.
-
-## Disclaimer
-
-This software is provided "as is" without warranty of any kind. Use at your own risk. Always do your own research before participating in any protocol.
-
----
-
-**Built with ☠️ for the graveyard**
+# 3. Spin up the Next.js web server
+pnpm run dev
+```
